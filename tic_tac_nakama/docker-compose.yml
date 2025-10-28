@@ -1,0 +1,34 @@
+version: '3.7'
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_PASSWORD: localpassword
+      POSTGRES_USER: nakama
+      POSTGRES_DB: nakama
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  nakama:
+    image: heroiclabs/nakama:3.7.0
+    depends_on:
+      - postgres
+    environment:
+      - "DATABASE_ADDRESS=postgres:5432"
+      - "DATABASE_USER=nakama"
+      - "DATABASE_PASSWORD=localpassword"
+      - "DATABASE_NAME=nakama"
+      - "socket.ssl_certificate="  # disable SSL in dev
+      - "socket.ssl_private_key="
+      - "RUNTIME_MODE=dev"
+      - "RUNTIME_PATH=/nakama/data/modules"
+    volumes:
+      - ./server/runtime:/nakama/data/modules
+    ports:
+      - "7350:7350"  # HTTP
+      - "7351:7351"  # Console / gRPC
+      - "7352:7352"  # Socket (WebSocket)
+volumes:
+  postgres_data:
